@@ -1397,9 +1397,10 @@ class ACEStepPipeline:
         if format == "ogg":
             backend = "sox"
         logger.info(f"Saving audio to {output_path_wav} using backend {backend}")
-        torchaudio.save(
-            output_path_wav, target_wav, sample_rate=sample_rate, format=format, backend=backend
-        )
+        # ARM64 workaround: use soundfile directly instead of torchaudio.save()
+        import soundfile as sf
+        target_wav_np = target_wav.cpu().numpy().T  # Convert to numpy and transpose
+        sf.write(output_path_wav, target_wav_np, sample_rate)
         return output_path_wav
 
     @cpu_offload("music_dcae")
